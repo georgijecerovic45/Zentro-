@@ -1025,7 +1025,11 @@ plus.setAttribute("aria-label", "Increase quantity of " + item.name);
 plus.addEventListener("click", () => increaseQuantity(item.name));
 
 const price = document.createElement("p");
-price.textContent = "₹" + itemPrice.toLocaleString("en-IN");
+const unitPrice = "₹" + itemPrice.toLocaleString("en-IN");
+price.textContent =
+itemQuantity === 1
+? unitPrice
+: unitPrice + " × " + itemQuantity + " = ₹" + (itemPrice * itemQuantity).toLocaleString("en-IN");
 
 row.appendChild(name);
 row.appendChild(minus);
@@ -1050,6 +1054,13 @@ cartItems.appendChild(fragment);
 document.getElementById(
 "cart-count"
 ).innerText = cartCount;
+
+document.getElementById(
+"sidebar-cart-count"
+).innerText =
+cartCount === 0
+? ""
+: "(" + cartCount + (cartCount === 1 ? " item)" : " items)");
 
 document.getElementById(
 "cart-total"
@@ -1168,6 +1179,9 @@ safeRemoveStorage("cartCount");
 
     document.getElementById("cart-count")
     .innerText = 0;
+
+    document.getElementById("sidebar-cart-count")
+    .innerText = "";
 
     const cartItems = document.getElementById("cart-items");
     cartItems.innerHTML = "";
@@ -1611,7 +1625,7 @@ loadCart();
 <script src="script.js"></script>
 <div id="cart-sidebar" role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden="true">
 
-<h2 id="cart-title">🛒 Your Cart</h2>
+<h2 id="cart-title">🛒 Your Cart <span id="sidebar-cart-count" aria-live="polite"></span></h2>
 
 <div id="shipping-progress">
 <p id="shipping-status">Add ₹5,000 more for Free Delivery 🚚</p>
