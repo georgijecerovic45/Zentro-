@@ -1333,6 +1333,34 @@ test("home.html: loadCart formats per-item prices with en-IN locale commas (#220
   assert.equal(document.getElementById("cart-total").innerText, "Total: ₹2,62,999");
 });
 
+test("home.html: cart sidebar shows line subtotals and live item count (#30)", () => {
+  const app = loadHtmlApp("home.html", {
+    cart: JSON.stringify([
+      { name: "Smart Watch", price: 12999, quantity: 1 },
+      { name: "Laptop Pro", price: 4999, quantity: 3 },
+    ]),
+  });
+  const { document, context } = app;
+  const itemsHtml = document.getElementById("cart-items").innerHTML;
+
+  assert.match(itemsHtml, /₹12,999<\/p>/);
+  assert.doesNotMatch(itemsHtml, /₹12,999 × 1/);
+  assert.match(itemsHtml, /₹4,999 × 3 = ₹14,997/);
+  assert.equal(document.getElementById("sidebar-cart-count").innerText, "(4 items)");
+
+  context.clearCart();
+  assert.equal(document.getElementById("sidebar-cart-count").innerText, "");
+});
+
+test("home.html: cart sidebar item count uses singular for one item (#30)", () => {
+  const app = loadHtmlApp("home.html", {
+    cart: JSON.stringify([{ name: "Smart Watch", price: 12999, quantity: 1 }]),
+  });
+  const { document } = app;
+
+  assert.equal(document.getElementById("sidebar-cart-count").innerText, "(1 item)");
+});
+
 test("script.js initializes when localStorage.getItem throws SecurityError (#144)", () => {
   const throwingStorage = {
     getItem() {
